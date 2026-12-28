@@ -1,7 +1,7 @@
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 LABEL maintainer="indiff"
-LABEL description="Ubuntu 24.04 build environment for MySQL-family projects"
+LABEL description="Ubuntu 26.04 build environment for MySQL-family projects"
 
 ARG BUILD_TARGET
 ARG CACHE_KEY
