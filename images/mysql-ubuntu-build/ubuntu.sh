@@ -33,10 +33,10 @@ printf 'int main() { return 0; }\n' | "$CXX" -x c++ - -fuse-ld=mold -o /tmp/comp
 /tmp/compiler-check
 rm /tmp/compiler-check
 
-curl -fsSL https://github.com/Kitware/CMake/releases/download/v4.4.0/cmake-4.4.0-linux-x86_64.tar.gz | tar -xz -C /opt
-ln -s /opt/cmake-4.4.0-linux-x86_64/bin/cmake /usr/local/bin/cmake
-ln -s /opt/cmake-4.4.0-linux-x86_64/bin/ctest /usr/local/bin/ctest
-ln -s /opt/cmake-4.4.0-linux-x86_64/bin/cpack /usr/local/bin/cpack
+curl -fsSL https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz | tar -xz -C /opt
+ln -s /opt/cmake-4.5.1-linux-x86_64/bin/cmake /usr/local/bin/cmake
+ln -s /opt/cmake-4.5.1-linux-x86_64/bin/ctest /usr/local/bin/ctest
+ln -s /opt/cmake-4.5.1-linux-x86_64/bin/cpack /usr/local/bin/cpack
 
 git clone --filter=blob:none --depth 1 https://github.com/microsoft/vcpkg.git /opt/vcpkg
 /opt/vcpkg/bootstrap-vcpkg.sh
@@ -58,7 +58,7 @@ elif [ "$target" = maxscale ]; then
         --triplet x64-linux-dynamic --clean-after-build
 else
     "$VCPKG_ROOT/vcpkg" install \
-        openssl 'curl[core,non-http,ssl,openssl,zstd]' snappy \
+        openssl 'curl[core,http2,http3,ssl,openssl,zstd]' snappy \
         'protobuf[core,libprotoc]' rapidjson numactl lmdb \
         --triplet x64-linux-dynamic --clean-after-build
     "$VCPKG_ROOT/vcpkg" install \

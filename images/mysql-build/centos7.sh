@@ -135,10 +135,10 @@ yum install -y epel-release
 yum install -y texinfo help2man patch
 
 
-# https://github.com/Kitware/CMake/releases/download/v4.4.0/cmake-4.4.0-linux-x86_64.tar.gz
-curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.4.0/cmake-4.4.0-linux-x86_64.tar.gz
+# https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
+curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
 tar -xzf cmake3.tar.gz
-mv cmake-4.4.0-linux-x86_64 /opt/cmake
+mv cmake-4.5.1-linux-x86_64 /opt/cmake
 rm -f /usr/bin/cmake
 ln -sf /opt/cmake/bin/cmake /usr/bin/cmake
 
@@ -285,7 +285,7 @@ make install
 cd ..
 m4 --version
 
-CC=/opt/gcc-indiff/bin/gcc CXX=/opt/gcc-indiff/bin/g++ $VCPKG_ROOT/vcpkg install openssl curl[core,non-http,ssl,openssl,zstd] snappy \
+CC=/opt/gcc-indiff/bin/gcc CXX=/opt/gcc-indiff/bin/g++ $VCPKG_ROOT/vcpkg install openssl curl[core,http2,http3,ssl,openssl,zstd] snappy \
             protobuf[core,libprotoc] \
             rapidjson \
             --triplet x64-linux-dynamic --clean-after-build \

@@ -318,9 +318,9 @@ jobs:
           export VCPKG_FORCE_SYSTEM_BINARIES=1
 
           # install cmake3 v4.1.1
-          curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.1.1/cmake-4.1.1-linux-x86_64.tar.gz
+          curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
           tar -xzf cmake3.tar.gz
-          mv cmake-4.1.1-linux-x86_64 /opt/cmake
+          mv cmake-4.5.1-linux-x86_64 /opt/cmake
           rm -f /usr/bin/cmake
           ln -sf /opt/cmake/bin/cmake /usr/bin/cmake
 
@@ -604,9 +604,9 @@ jobs:
           export VCPKG_BUILD_TYPE=release
 
           # install cmake3 v4.1.0
-          curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v3.31.8/cmake-3.31.8-linux-x86_64.tar.gz
+          curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
           tar -xzf cmake3.tar.gz
-          mv cmake-3.31.8-linux-x86_64 /opt/cmake
+          mv cmake-4.5.1-linux-x86_64 /opt/cmake
           rm -f /usr/bin/cmake
           ln -sf /opt/cmake/bin/cmake /usr/bin/cmake
 
@@ -647,7 +647,7 @@ jobs:
           # openssl
 
           # 用 vcpkg 安装动态 curl （会生成 libcurl.so 并自动依赖 libssl/libcrypto)
-          $VCPKG_ROOT/vcpkg install curl[core,non-http,ssl,openssl,zstd] snappy --triplet x64-linux-dynamic --clean-after-build \
+          $VCPKG_ROOT/vcpkg install curl[core,http2,http3,ssl,openssl,zstd] snappy --triplet x64-linux-dynamic --clean-after-build \
             || cat /workspace/vcpkg/installed/vcpkg/issue_body.md
           $VCPKG_ROOT/vcpkg install \
             openssl \
@@ -944,9 +944,9 @@ jobs:
           export VCPKG_BUILD_TYPE=release
 
           # install cmake3 v4.1.0
-          curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v3.31.8/cmake-3.31.8-linux-x86_64.tar.gz
+          curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
           tar -xzf cmake3.tar.gz
-          mv cmake-3.31.8-linux-x86_64 /opt/cmake
+          mv cmake-4.5.1-linux-x86_64 /opt/cmake
           rm -f /usr/bin/cmake
           ln -sf /opt/cmake/bin/cmake /usr/bin/cmake
           
@@ -977,7 +977,7 @@ jobs:
           # openssl
 
           # 用 vcpkg 安装动态 curl （会生成 libcurl.so 并自动依赖 libssl/libcrypto)
-          $VCPKG_ROOT/vcpkg install curl[core,non-http,ssl,openssl,zstd] snappy protobuf --triplet x64-linux-dynamic --clean-after-build \
+          $VCPKG_ROOT/vcpkg install curl[core,http2,http3,ssl,openssl,zstd] snappy protobuf --triplet x64-linux-dynamic --clean-after-build \
           || cat /workspace/vcpkg/installed/vcpkg/issue_body.md
           $VCPKG_ROOT/vcpkg install \
             openssl \
@@ -1342,9 +1342,9 @@ jobs:
           export VCPKG_BUILD_TYPE=release
 
           # install cmake3 v4.1.1
-          curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.1.1/cmake-4.1.1-linux-x86_64.tar.gz
+          curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
           tar -xzf cmake3.tar.gz
-          mv cmake-4.1.1-linux-x86_64 /opt/cmake
+          mv cmake-4.5.1-linux-x86_64 /opt/cmake
           rm -f /usr/bin/cmake
           ln -sf /opt/cmake/bin/cmake /usr/bin/cmake
 
@@ -1386,7 +1386,7 @@ jobs:
 
           # 用 vcpkg 安装动态 curl （会生成 libcurl.so 并自动依赖 libssl/libcrypto)
           # cyrus-sasl
-          $VCPKG_ROOT/vcpkg install curl[core,non-http,ssl,openssl,zstd] snappy protobuf --triplet x64-linux-dynamic --clean-after-build
+          $VCPKG_ROOT/vcpkg install curl[core,http2,http3,ssl,openssl,zstd] snappy protobuf --triplet x64-linux-dynamic --clean-after-build
           $VCPKG_ROOT/vcpkg install \
             openssl \
             zlib \

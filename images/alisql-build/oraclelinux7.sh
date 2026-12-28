@@ -136,11 +136,11 @@ yum install -y \
 yum clean all
 
 # ============================================================================
-# Upgrade CMake to 4.4.0 (AliSQL requires CMake 3.x+, MySQL 8.0 needs 3.19+)
+# Upgrade CMake to 4.5.1 (AliSQL requires CMake 3.x+, MySQL 8.0 needs 3.19+)
 # ============================================================================
-curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.4.0/cmake-4.4.0-linux-x86_64.tar.gz
+curl -sLo cmake3.tar.gz https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
 tar -xzf cmake3.tar.gz
-mv cmake-4.4.0-linux-x86_64 /opt/cmake
+mv cmake-4.5.1-linux-x86_64 /opt/cmake
 rm -f /usr/bin/cmake
 ln -sf /opt/cmake/bin/cmake /usr/bin/cmake
 
@@ -281,7 +281,7 @@ m4 --version
 # vcpkg: install dynamic libraries (x64-linux-dynamic triplet)
 # These are used at link time for AliSQL (MySQL 8.0) system library dependencies
 # ============================================================================
-CC=/opt/gcc-indiff/bin/gcc CXX=/opt/gcc-indiff/bin/g++ $VCPKG_ROOT/vcpkg install openssl curl[core,non-http,ssl,openssl,zstd] snappy \
+CC=/opt/gcc-indiff/bin/gcc CXX=/opt/gcc-indiff/bin/g++ $VCPKG_ROOT/vcpkg install openssl curl[core,http2,http3,ssl,openssl,zstd] snappy \
             protobuf[core,libprotoc] \
             rapidjson \
             --triplet x64-linux-dynamic --clean-after-build \
