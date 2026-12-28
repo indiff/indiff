@@ -412,7 +412,7 @@ for f in $DEPS_DST/lib64/libzstd.so*; do
     [ -e "$DEPS_DST/lib/$base" ] && rm -f "$f"
 done
 
-zip -r -q -9 /workspace/percona80-centos7-x86_64-$(date +'%Y%m%d_%H%M').xz .
+zip -r -q -9 /workspace/percona80-${BUILD_OS:-centos7}-x86_64-$(date +'%Y%m%d_%H%M').xz .
 
 # free memory
 free -h

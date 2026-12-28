@@ -44,7 +44,9 @@ rsync -a "/opt/gcc-indiff/include/" "$DEPS_DST/include/"
 rsync -a --copy-links "/opt/gcc-indiff/lib64/"    "$DEPS_DST/lib64/"    || true
 
 # 如果宿主镜像/系统有 /lib64/libjemalloc.so.1 同步到目标目录
-if [ -f /lib64/libjemalloc.so.1 ]; then
+if [ "${BUILD_OS:-centos7}" = ubuntu ]; then
+    cp -a /usr/lib/x86_64-linux-gnu/libjemalloc.so* "$DEPS_DST/lib64/"
+elif [ -f /lib64/libjemalloc.so.1 ]; then
     echo "Found /lib64/libjemalloc.so.1 on build host, copying to $DEPS_DST/lib64"
     mkdir -p "$DEPS_DST/lib64"
     cp -a /lib64/libjemalloc.so* "$DEPS_DST/lib64/" || true
@@ -287,7 +289,7 @@ echo "insert into test values ('百闻不如一见');"
 
 OUTER_EOF
 
-zip -r -q -9 /workspace/mariadb-centos7-x86_64-$(date +'%Y%m%d_%H%M').xz .
+zip -r -q -9 /workspace/mariadb-${BUILD_OS:-centos7}-x86_64-$(date +'%Y%m%d_%H%M').xz .
 
 # free memory
 free -h

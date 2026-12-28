@@ -1,0 +1,84 @@
+#!/bin/bash
+set -euxo pipefail
+
+target="$1"
+case "$target" in
+    mysql|fbmysql|percona|mariadb|alisql|maxscale|demo) ;;
+    *) echo "Unsupported build target: $target" >&2; exit 1 ;;
+esac
+
+apt-get update
+apt-get install -y --no-install-recommends \
+    autoconf autoconf-archive automake autopoint bc bison build-essential \
+    bzip2 ca-certificates curl file flex gawk gcc-14 g++-14 gettext git gperf \
+    help2man libaio-dev libcap-dev libexpat1-dev libgmp-dev libicu-dev \
+    libjemalloc-dev libltdl-dev liblzma-dev libmpc-dev libmpfr-dev \
+    libncurses-dev libnuma-dev libpam0g-dev libreadline-dev libssl-dev \
+    libsystemd-dev libtirpc-dev libtool libtool-bin libudev-dev m4 mold \
+    ninja-build patch perl pkg-config python3 python3-pip rsync \
+    tar tcl texinfo tree unzip wget xz-utils zip zlib1g-dev zstd
+
+mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
+ln -s /usr/bin/gcc-14 /opt/gcc-indiff/bin/gcc
+ln -s /usr/bin/g++-14 /opt/gcc-indiff/bin/g++
+ln -s /usr/bin/mold /opt/gcc-indiff/bin/mold
+ln -s /usr/bin/mold /opt/gcc-indiff/bin/ld.mold
+ln -s /usr/bin/mold /opt/mold/bin/mold
+cp -aL /usr/lib/x86_64-linux-gnu/libstdc++.so.6* /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /opt/gcc-indiff/lib64/
+export PATH="/opt/gcc-indiff/bin:$PATH"
+export CC=/opt/gcc-indiff/bin/gcc CXX=/opt/gcc-indiff/bin/g++
+export LD_LIBRARY_PATH=/opt/gcc-indiff/lib64
+
+printf 'int main() { return 0; }\n' | "$CXX" -x c++ - -fuse-ld=mold -o /tmp/compiler-check
+/tmp/compiler-check
+rm /tmp/compiler-check
+
+curl -fsSL https://github.com/Kitware/CMake/releases/download/v4.4.0/cmake-4.4.0-linux-x86_64.tar.gz | tar -xz -C /opt
+ln -s /opt/cmake-4.4.0-linux-x86_64/bin/cmake /usr/local/bin/cmake
+ln -s /opt/cmake-4.4.0-linux-x86_64/bin/ctest /usr/local/bin/ctest
+ln -s /opt/cmake-4.4.0-linux-x86_64/bin/cpack /usr/local/bin/cpack
+
+git clone --filter=blob:none --depth 1 https://github.com/microsoft/vcpkg.git /opt/vcpkg
+/opt/vcpkg/bootstrap-vcpkg.sh
+export VCPKG_ROOT=/opt/vcpkg
+
+if [ "$target" = demo ]; then
+    "$VCPKG_ROOT/vcpkg" install libedit readline rapidjson --triplet x64-linux --clean-after-build
+elif [ "$target" = maxscale ]; then
+    apt-get install -y --no-install-recommends unixodbc-dev
+    curl -fsSL https://unofficial-builds.nodejs.org/download/release/v26.8.1/node-v26.8.1-linux-x64-glibc-217.tar.xz | tar -xJ -C /opt
+    ln -s /opt/node-v26.8.1-linux-x64-glibc-217/bin/node /usr/local/bin/node
+    ln -s /opt/node-v26.8.1-linux-x64-glibc-217/bin/npm /usr/local/bin/npm
+    ln -s /opt/node-v26.8.1-linux-x64-glibc-217/bin/npx /usr/local/bin/npx
+    "$VCPKG_ROOT/vcpkg" install openssl libaio --triplet x64-linux --clean-after-build
+    "$VCPKG_ROOT/vcpkg" install \
+        openssl 'curl[core,http2,http3,ssl,openssl,zstd]' 'libgnutls[nls,openssl]' \
+        sqlite3 krb5 zstd libedit libuuid avro-c libssh pcre2 jansson \
+        boost-system boost-filesystem boost-program-options boost-spirit boost-fusion boost-mpl \
+        --triplet x64-linux-dynamic --clean-after-build
+else
+    "$VCPKG_ROOT/vcpkg" install \
+        openssl 'curl[core,non-http,ssl,openssl,zstd]' snappy \
+        'protobuf[core,libprotoc]' rapidjson numactl lmdb \
+        --triplet x64-linux-dynamic --clean-after-build
+    "$VCPKG_ROOT/vcpkg" install \
+        ncurses zlib lz4 zstd bzip2 lzo libxml2 'libevent[openssl]' pcre2 \
+        pkgconf mecab libaio libedit --triplet x64-linux --clean-after-build
+fi
+
+if [ "$target" = percona ]; then
+    mkdir -p /opt/fbjemalloc/include /opt/fbjemalloc/lib
+    cp -a /usr/include/jemalloc /opt/fbjemalloc/include/
+    cp -aL /usr/lib/x86_64-linux-gnu/libjemalloc.so* /opt/fbjemalloc/lib/
+fi
+
+if [ "$target" != demo ]; then
+    curl -fsSL https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz | tar -xz -C /tmp
+    cd /tmp/icu/source
+    ./configure --prefix=/usr/local/icu
+    make -j"$(nproc)"
+    make install
+fi
+
+apt-get clean
+rm -rf /var/lib/apt/lists/* /tmp/icu

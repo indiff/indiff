@@ -60,7 +60,7 @@ fi
 # a stock CentOS 7 system without extra package installs.
 mkdir -p "$DEPS_DST/lib64"
 for glob in 'libodbc.so*' 'libodbcinst.so*' 'libltdl.so.7*'; do
-    for dir in /lib64 /usr/lib64; do
+    for dir in /lib64 /usr/lib64 /usr/lib/x86_64-linux-gnu; do
         # shellcheck disable=SC2231
         for f in $dir/$glob; do
             [ -e "$f" ] || continue
@@ -180,8 +180,8 @@ cmake .. -G "Unix Makefiles" \
     -DJANSSON_LIBRARIES=/opt/vcpkg/installed/x64-linux-dynamic/lib/libjansson.so \
     -DLIBUUID_HEADERS=/opt/vcpkg/installed/x64-linux-dynamic/include \
     -DLIBUUID_LIBRARIES=/opt/vcpkg/installed/x64-linux-dynamic/lib/libuuid.so \
-    -DNODEJS_EXECUTABLE=/opt/node-v26.8.1-linux-x64-glibc-217/bin/node \
-    -DNPM_EXECUTABLE=/opt/node-v26.8.1-linux-x64-glibc-217/bin/npm \
+    -DNODEJS_EXECUTABLE="$(command -v node)" \
+    -DNPM_EXECUTABLE="$(command -v npm)" \
     -DCMAKE_CXX_FLAGS="-isystem /opt/maxscale/include -isystem /opt/vcpkg/installed/x64-linux-dynamic/include" \
     -DCMAKE_C_FLAGS="-isystem /opt/maxscale/include -isystem /opt/vcpkg/installed/x64-linux-dynamic/include" \
     -DLIBSSH_LIBRARY=/opt/vcpkg/installed/x64-linux-dynamic/lib/libssh.so \
@@ -203,6 +203,6 @@ cmake --build . -j"$(nproc)" --target install
 cmake --install .
 
 cd $DEPS_DST
-zip -r -q -9 /workspace/maxscale-centos7-x86_64-$(date +'%Y%m%d_%H%M').xz .
+zip -r -q -9 /workspace/maxscale-${BUILD_OS:-centos7}-x86_64-$(date +'%Y%m%d_%H%M').xz .
 ls -lh /workspace
 free -h

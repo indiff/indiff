@@ -1,3 +1,12 @@
+# GitHub Actions 构建
+
+在 Actions 中手动运行 `Build MySQL with docker images`，使用 `build_os` 选择
+`centos7` 或 `ubuntu`（Ubuntu 24.04）。定时任务默认使用 CentOS 7。
+Ubuntu 构建覆盖 MySQL、FBMySQL、MariaDB、MaxScale、AliSQL、Percona 和 demo。
+`buildOnly` 会跳过镜像构建，使用所选系统已发布的构建镜像；首次使用 Ubuntu
+时应先关闭 `buildOnly`。镜像、构建产物和 Release 下载链接均按所选系统区分。
+AliSQL 的 CentOS 7 兼容镜像仍使用 Oracle Linux 7。
+
 # Cmake:
 ```cmake .. -G Ninja \
   # === 基础 ===

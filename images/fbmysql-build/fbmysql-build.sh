@@ -296,7 +296,7 @@ rm -f $DEPS_DST/bin/mysqlxtest
 rm -f $DEPS_DST/bin/mytap
 rm -f $DEPS_DST/lib/*.a
 rm -f $DEPS_DST/lib64/*.a
-zip -r -q -9 /workspace/fbmysql-centos7-x86_64-$FBMYSQL_BRANCH-$(date +'%Y%m%d_%H%M').xz .
+zip -r -q -9 /workspace/fbmysql-${BUILD_OS:-centos7}-x86_64-$FBMYSQL_BRANCH-$(date +'%Y%m%d_%H%M').xz .
 
 # free memory
 free -h

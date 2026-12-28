@@ -11,6 +11,14 @@ on:
   #     - main
   workflow_dispatch:
     inputs:
+      build_os:
+        description: 'Build operating system'
+        type: choice
+        default: centos7
+        required: true
+        options:
+          - centos7
+          - ubuntu
       buildOnly:
         description: 'Only build target'
         type: boolean
@@ -124,21 +132,26 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-centos7
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-${{ inputs.build_os || 'centos7' }}
           tags: |
             type=raw,value=latest
             type=sha,prefix=          
       - name: Generate Docker cache key
         id: cachekey
         run: |
-          # cat images/${{ matrix.target }}-build/Dockerfile images/${{ matrix.target }}-build/centos7.sh
-          CACHE_KEY=$(cat images/${{ matrix.target }}-build/Dockerfile images/${{ matrix.target }}-build/centos7.sh | sha256sum | cut -d' ' -f1)
+          if [ "${{ inputs.build_os || 'centos7' }}" = ubuntu ]; then
+            CACHE_KEY=$(cat images/mysql-ubuntu-build/Dockerfile images/mysql-ubuntu-build/ubuntu.sh | sha256sum | cut -d' ' -f1)
+          else
+            setup=centos7.sh
+            if [ "${{ matrix.target }}" = alisql ]; then setup=oraclelinux7.sh; fi
+            CACHE_KEY=$(cat images/${{ matrix.target }}-build/Dockerfile images/${{ matrix.target }}-build/$setup | sha256sum | cut -d' ' -f1)
+          fi
           echo "cache_key=${CACHE_KEY}" >> $GITHUB_OUTPUT
-          echo "Docker cache key: ${CACHE_KEY}"  build-${{ matrix.target }}-centos7:
+          echo "Docker cache key: ${CACHE_KEY}"
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: images/${{ matrix.target }}-build
+          context: ${{ inputs.build_os == 'ubuntu' && 'images/mysql-ubuntu-build' || format('images/{0}-build', matrix.target) }}
           push: true
           pull: true
           provenance: false
@@ -146,12 +159,13 @@ jobs:
           # labels: ${{ steps.meta.outputs.labels }}
           # cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-centos7:latest
           # cache-to: type=inline
-          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-centos7:latest${{ (contains(matrix.runner, 'arm') && '-arm') || '' }}
-          cache-to: type=registry,mode=max,ref=ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-centos7:cache${{ (contains(matrix.runner, 'arm') && '-arm') || '' }}
-          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-centos7:cache${{ (contains(matrix.runner, 'arm') && '-arm') || '' }}
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-${{ inputs.build_os || 'centos7' }}:latest${{ (contains(matrix.runner, 'arm') && '-arm') || '' }}
+          cache-to: type=registry,mode=max,ref=ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-${{ inputs.build_os || 'centos7' }}:cache${{ (contains(matrix.runner, 'arm') && '-arm') || '' }}
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-${{ inputs.build_os || 'centos7' }}:cache${{ (contains(matrix.runner, 'arm') && '-arm') || '' }}
           build-args: |
             CACHE_KEY=${{ steps.cachekey.outputs.cache_key }}
             gcc_indiff_centos7_url=${{ env.gcc_indiff_centos7_url }}
+            BUILD_TARGET=${{ matrix.target }}
           # build-args: |
           #   MYSQL_BRANCH=${{ env.MYSQL_BRANCH }}
           #   INSTALL_PREFIX=${{ env.INSTALL_PREFIX }}
@@ -166,7 +180,7 @@ jobs:
         uses: BtbN/delete-untagged-ghcr-action@main
         with:
           token: ${{ github.token }}
-          package_name: ${{ matrix.target }}-build-centos7
+          package_name: ${{ matrix.target }}-build-${{ inputs.build_os || 'centos7' }}
           repository_owner: ${{ github.repository_owner }}
           repository: ${{ github.repository }}
           owner_type: user
@@ -211,19 +225,21 @@ jobs:
           export ALISQL_BRANCH='${{ env.ALISQL_BRANCH }}';
           export ALISQL_INSTALL_PREFIX='${{ env.ALISQL_INSTALL_PREFIX }}';
           export gcc_indiff_centos7_url='${{ env.gcc_indiff_centos7_url }}';
+          export BUILD_OS='${{ inputs.build_os || 'centos7' }}';
           EOF
           docker run --rm \
             -v ${{ github.workspace }}:/workspace \
             -w /workspace \
             -v "$PWD/run-config.sh":/etc/indiff/run-config.sh:ro \
-            ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-centos7:latest \
-            /bin/bash -c "ls -ll && source /etc/indiff/run-config.sh && sh ./images/${{ matrix.target }}-build/${{ matrix.target }}-build.sh"
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.target }}-build-${{ inputs.build_os || 'centos7' }}:latest \
+            /bin/bash -c "ls -ll && source /etc/indiff/run-config.sh && bash ./images/${{ matrix.target }}-build/${{ matrix.target }}-build.sh"
       - name: Upload ${{ matrix.target }} package
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.target }}-centos7-x86_64
+          name: ${{ matrix.target }}-${{ inputs.build_os || 'centos7' }}-x86_64
+          if-no-files-found: error
           path: |
-            ${{ github.workspace }}/${{ matrix.target }}*.xz
+            ${{ github.workspace }}/${{ matrix.target == 'demo' && 'mysql' || matrix.target }}*-${{ inputs.build_os || 'centos7' }}-*.xz
   build-mysql-centos7:       
     runs-on: ubuntu-latest
     if: false
@@ -393,7 +409,7 @@ jobs:
           uses: actions/download-artifact@main
           with:
             path: artifacts
-            pattern: "*-centos7-x86_64"
+            pattern: "*-${{ inputs.build_os || 'centos7' }}-x86_64"
             merge-multiple: false
           
         - name: Release Tag
@@ -434,51 +450,12 @@ jobs:
             | jq -r '.[0] | "\(.commit.author.name) \(.commit.message) \(.commit.author.date)"')
 
             echo -e "## mariadb \n > $commit_info\n" >> hello.md
-            cat <<'EOF' >> hello.md
-            Proxy download:
-            ```bash         
-            curl -#Lo /opt/percona80.zip "https://ghfast.top/https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit1centos7  --insecure"
-            ```
-            ```bash         
-            curl -#Lo /opt/mariadb.zip "https://ghfast.top/https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit2centos7  --insecure"
-            ```
-            ```bash         
-            curl -#Lo /opt/fbmysql.zip "https://ghfast.top/https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit5centos7  --insecure"
-            ```
-            ```bash         
-            curl -#Lo /opt/omysql.zip "https://ghfast.top/https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit6centos7  --insecure"
-            ```
-            ```bash         
-            curl -#Lo /opt/alisql.zip "https://ghfast.top/https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit7centos7  --insecure"
-            ```
-            
-            Direct download:
-            ```bash         
-            curl -#Lo /opt/percona80.zip "https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit1centos7"
-            ```
-            ```bash         
-            curl -#Lo /opt/mariadb.zip "https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit2centos7"
-            ```
-            ```bash         
-            curl -#Lo /opt/fbmysql.zip "https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit5centos7"
-            ```
-            ```bash         
-            curl -#Lo /opt/omysql.zip "https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit6centos7"
-            ```
-            ```bash         
-            curl -#Lo /opt/alisql.zip "https://github.com/indiff/indiff/releases/download/${{ env.TAG_NAME }}/shit7centos7"
-            ```
-            EOF
-            centos7_fbmysql_bname="$(basename artifacts/*/*fbmysql*centos7*.xz)"
-            centos7_omysql_bname="$(basename artifacts/*/mysql*centos7*.xz)"
-            centos7_alisql_bname="$(basename artifacts/*/alisql*centos7*.xz)"
-            centos7_percona_bname="$(basename artifacts/*/*percona*centos7*.xz)"
-            centos7_mariadb_bname="$(basename artifacts/*/*mariadb*centos7*.xz)"
-            sed -i "s/shit1centos7/${centos7_percona_bname}/g" hello.md
-            sed -i "s/shit2centos7/${centos7_mariadb_bname}/g" hello.md
-            sed -i "s/shit5centos7/${centos7_fbmysql_bname}/g" hello.md
-            sed -i "s/shit6centos7/${centos7_omysql_bname}/g" hello.md
-            sed -i "s/shit7centos7/${centos7_alisql_bname}/g" hello.md
+            echo '## Downloads' >> hello.md
+            for package in artifacts/*/*.xz; do
+              name="$(basename "$package")"
+              url="https://github.com/${{ github.repository }}/releases/download/${{ env.TAG_NAME }}/$name"
+              printf '\n- [%s](%s) ([proxy](https://ghfast.top/%s))\n' "$name" "$url" "$url" >> hello.md
+            done
 
             gh release create ${{ env.TAG_NAME }} -F hello.md "artifacts/*/*.xz"
           env:

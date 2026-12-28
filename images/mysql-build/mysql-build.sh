@@ -257,7 +257,7 @@ for f in $DEPS_DST/lib64/libzstd.so*; do
 done
 
 
-zip -r -q -9 /workspace/mysql-centos7-x86_64-$MYSQL_BRANCH-$(date +'%Y%m%d_%H%M').xz .
+zip -r -q -9 /workspace/mysql-${BUILD_OS:-centos7}-x86_64-$MYSQL_BRANCH-$(date +'%Y%m%d_%H%M').xz .
 
 # free memory
 free -h

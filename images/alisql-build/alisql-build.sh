@@ -295,19 +295,21 @@ unset LDFLAGS
 unset LD_LIBRARY_PATH
 unset PKG_CONFIG_PATH
 
-export LD_LIBRARY_PATH="/opt/rh/devtoolset-10/root/usr/lib64:/opt/vcpkg/installed/x64-linux-dynamic/lib"
-export PKG_CONFIG_PATH="/opt/rh/devtoolset-10/root/usr/lib64/pkgconfig:/usr/lib64/pkgconfig:/opt/vcpkg/installed/x64-linux-dynamic/lib/pkgconfig"
-
-export CC=gcc
-export CXX=g++
+if [ "${BUILD_OS:-centos7}" = ubuntu ]; then
+    export LD_LIBRARY_PATH="/opt/vcpkg/installed/x64-linux-dynamic/lib"
+    export PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/opt/vcpkg/installed/x64-linux-dynamic/lib/pkgconfig"
+    export CC=/usr/bin/gcc-14
+    export CXX=/usr/bin/g++-14
+else
+    export LD_LIBRARY_PATH="/opt/rh/devtoolset-10/root/usr/lib64:/opt/vcpkg/installed/x64-linux-dynamic/lib"
+    export PKG_CONFIG_PATH="/opt/rh/devtoolset-10/root/usr/lib64/pkgconfig:/usr/lib64/pkgconfig:/opt/vcpkg/installed/x64-linux-dynamic/lib/pkgconfig"
+    export CC=gcc
+    export CXX=g++
+fi
 
 rm -rf /opt/gcc-indiff
 rm -rf "$ALISQL_INSTALL_PREFIX"
 mkdir "$ALISQL_INSTALL_PREFIX"
-
-CC=gcc
-export CXX=g++
-CXX=g++
 
 rm -rf /opt/gcc-indiff
 rm -rf /opt/alisql
@@ -331,7 +333,9 @@ export PATH="$MOLD_BIN:$PATH"
 export LDFLAGS=" -Wl,--strip-all -Wl,--gc-sections"
 
 # ---- Build & install ----
-source /opt/rh/devtoolset-10/enable
+if [ "${BUILD_OS:-centos7}" = centos7 ]; then
+    source /opt/rh/devtoolset-10/enable
+fi
 sed -i 's/RelWithDebInfo/Release/g' build.sh
 sh -x -v build.sh -t release -d "$ALISQL_INSTALL_PREFIX" -s "indiff"
 make install
@@ -403,7 +407,7 @@ for f in $DEPS_DST/lib64/libzstd.so*; do
 done
 
 
-zip -r -q -9 /workspace/alisql-centos7-x86_64-$(date +'%Y%m%d_%H%M').xz .
+zip -r -q -9 /workspace/alisql-${BUILD_OS:-centos7}-x86_64-$(date +'%Y%m%d_%H%M').xz .
 
 # XZ_OPT='-T0 -9' tar -cJf "${OUT_DIR}/${PKG}" \
 #   --transform="s,^${INSTALL_BASE},${TOPDIR}," \
