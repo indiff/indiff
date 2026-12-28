@@ -119,11 +119,12 @@ cat /workspace/server/storage/columnstore/columnstore/cmake/libs.cmake
 # -DCMAKE_BUILD_TYPE=Debug 
 # -DWITHOUT_DYNAMIC_PLUGIN=ON -DWITH_SAFEMALLOC=OFF -DWITH_SSL=bundled -DMYSQL_MAINTAINER_MODE=OFF -G Ninja
 # -D__NO_STRING_INLINES
+# -march=native 
 unset PROTOC
 cmake .. -G Ninja \
     -DCMAKE_INSTALL_PREFIX=$DEPS_DST \
-    -DCMAKE_C_FLAGS=" -D__NO_STRING_INLINES -I$DEPS_DST/include  -O2 -march=native " \
-    -DCMAKE_CXX_FLAGS="-std=c++20 -include cstdint -include cstddef -D__NO_STRING_INLINES -I$DEPS_DST/include  -O2 -march=native " \
+    -DCMAKE_C_FLAGS=" -D__NO_STRING_INLINES -I$DEPS_DST/include  -O2 " \
+    -DCMAKE_CXX_FLAGS="-std=c++20 -include cstdint -include cstddef -D__NO_STRING_INLINES -I$DEPS_DST/include  -O2 " \
     -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib64 -L/opt/gcc-indiff/lib64 -L$DEPS_DST/lib -L$DEPS_DST/lib64 -Wl,--strip-all -Wl,--gc-sections -Wl,--no-as-needed -ldl" \
     -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib64 -L/opt/gcc-indiff/lib64 -L$DEPS_DST/lib -L$DEPS_DST/lib64 -Wl,--strip-all -Wl,--gc-sections -Wl,--no-as-needed -ldl" \
     -DCMAKE_MODULE_LINKER_FLAGS="-L/usr/lib64 -L/opt/gcc-indiff/lib64 -L$DEPS_DST/lib -L$DEPS_DST/lib64 -Wl,--strip-all -Wl,--gc-sections -Wl,--no-as-needed -ldl" \
@@ -136,8 +137,8 @@ cmake .. -G Ninja \
     -DDEFAULT_CHARSET="utf8mb4" \
     -DDEFAULT_COLLATION="utf8mb4_0900_ai_ci" \
     -DENABLED_LOCAL_INFILE=1 \
-    -DPLUGIN_COLUMNSTORE=YES \
-    -DPLUGIN_ROCKSDB=YES \
+    -DPLUGIN_COLUMNSTORE=ON \
+    -DPLUGIN_ROCKSDB=ON \
     -DWITH_ROCKSDB=ON \
     -DWITH_CURL=system \
     -DWITH_LZ4=system -DWITH_ZSTD=system -DWITH_SNAPPY=system -DWITH_JEMALLOC=system \
