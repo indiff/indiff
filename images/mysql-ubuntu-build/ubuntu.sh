@@ -10,7 +10,7 @@ esac
 apt-get update
 apt-get install -y --no-install-recommends \
     autoconf autoconf-archive automake autopoint bc bison build-essential \
-    bzip2 ca-certificates curl file flex gawk gcc-16 g++-16 gettext git gperf \
+    bzip2 ca-certificates curl file flex gawk gcc-15 g++-15 gettext git gperf \
     help2man libaio-dev libcap-dev libexpat1-dev libgmp-dev libicu-dev \
     libjemalloc-dev libltdl-dev liblzma-dev libmpc-dev libmpfr-dev \
     libncurses-dev libnuma-dev libpam0g-dev libreadline-dev libssl-dev \
@@ -19,8 +19,8 @@ apt-get install -y --no-install-recommends \
     tar tcl texinfo tree unzip wget xz-utils zip zlib1g-dev zstd
 
 mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
-ln -s /usr/bin/gcc-16 /opt/gcc-indiff/bin/gcc
-ln -s /usr/bin/g++-16 /opt/gcc-indiff/bin/g++
+ln -s /usr/bin/gcc-15 /opt/gcc-indiff/bin/gcc
+ln -s /usr/bin/g++-15 /opt/gcc-indiff/bin/g++
 ln -s /usr/bin/mold /opt/gcc-indiff/bin/mold
 ln -s /usr/bin/mold /opt/gcc-indiff/bin/ld.mold
 ln -s /usr/bin/mold /opt/mold/bin/mold
