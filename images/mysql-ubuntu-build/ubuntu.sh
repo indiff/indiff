@@ -10,7 +10,7 @@ esac
 apt-get update
 apt-get install -y --no-install-recommends \
     autoconf autoconf-archive automake autopoint bc bison build-essential \
-    bzip2 ca-certificates curl file flex gawk gcc-14 g++-14 gettext git gperf \
+    bzip2 ca-certificates curl file flex gawk gcc-16 g++-16 gettext git gperf \
     help2man libaio-dev libcap-dev libexpat1-dev libgmp-dev libicu-dev \
     libjemalloc-dev libltdl-dev liblzma-dev libmpc-dev libmpfr-dev \
     libncurses-dev libnuma-dev libpam0g-dev libreadline-dev libssl-dev \
@@ -19,8 +19,8 @@ apt-get install -y --no-install-recommends \
     tar tcl texinfo tree unzip wget xz-utils zip zlib1g-dev zstd
 
 mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
-ln -s /usr/bin/gcc-14 /opt/gcc-indiff/bin/gcc
-ln -s /usr/bin/g++-14 /opt/gcc-indiff/bin/g++
+ln -s /usr/bin/gcc-16 /opt/gcc-indiff/bin/gcc
+ln -s /usr/bin/g++-16 /opt/gcc-indiff/bin/g++
 ln -s /usr/bin/mold /opt/gcc-indiff/bin/mold
 ln -s /usr/bin/mold /opt/gcc-indiff/bin/ld.mold
 ln -s /usr/bin/mold /opt/mold/bin/mold
@@ -41,6 +41,9 @@ ln -s /opt/cmake-4.5.1-linux-x86_64/bin/cpack /usr/local/bin/cpack
 git clone --filter=blob:none --depth 1 https://github.com/microsoft/vcpkg.git /opt/vcpkg
 /opt/vcpkg/bootstrap-vcpkg.sh
 export VCPKG_ROOT=/opt/vcpkg
+mkdir -p /opt/vcpkg/downloads
+
+wget 'https://sourceforge.net/projects/chinamao/files/libaio-0.3.113.tar.gz/download' -O /opt/vcpkg/downloads/libaio-0.3.113.tar.gz
 
 if [ "$target" = demo ]; then
     "$VCPKG_ROOT/vcpkg" install libedit readline rapidjson --triplet x64-linux --clean-after-build
@@ -73,7 +76,9 @@ if [ "$target" = percona ]; then
 fi
 
 if [ "$target" != demo ]; then
-    curl -fsSL https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz | tar -xz -C /tmp
+    # https://github.com/unicode-org/icu/releases
+    # https://github.com/unicode-org/icu/releases/download/release-79.1rc/icu4c-79.1rc-sources.tgz
+    curl -fsSL https://github.com/unicode-org/icu/releases/download/release-79.1rc/icu4c-79.1rc-sources.tgz | tar -xz -C /tmp
     cd /tmp/icu/source
     ./configure --prefix=/usr/local/icu
     make -j"$(nproc)"
