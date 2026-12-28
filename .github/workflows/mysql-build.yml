@@ -14,7 +14,7 @@ on:
       build_os:
         description: 'Build operating system'
         type: choice
-        default: centos7
+        default: ubuntu
         required: true
         options:
           - centos7
