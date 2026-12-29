@@ -18,6 +18,7 @@ apt-get install -y --no-install-recommends \
     ninja-build patch perl pkg-config python3 python3-pip rsync \
     tar tcl texinfo tree unzip wget xz-utils zip zlib1g-dev zstd
 
+# https://github.com/indiff/gcc-build/releases/download/gcc-17.0.0-202612280904/gcc-ubuntu-x86-20261228_082332.tar.xz
 mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
 ln -s /usr/bin/gcc-15 /opt/gcc-indiff/bin/gcc
 ln -s /usr/bin/g++-15 /opt/gcc-indiff/bin/g++
@@ -42,8 +43,9 @@ git clone --filter=blob:none --depth 1 https://github.com/microsoft/vcpkg.git /o
 /opt/vcpkg/bootstrap-vcpkg.sh
 export VCPKG_ROOT=/opt/vcpkg
 mkdir -p /opt/vcpkg/downloads
-
-wget 'https://sourceforge.net/projects/chinamao/files/libaio-0.3.113.tar.gz/download' -O /opt/vcpkg/downloads/libaio-0.3.113.tar.gz
+# #10 2050.5 error: Reached maximum number of attempts, won't retry download from https://codeberg.org/jmoyer/libaio/releases/download/libaio-0.3.113/libaio-0.3.113.tar.gz.
+# wget 'https://sourceforge.net/projects/chinamao/files/libaio-0.3.113.tar.gz/download' -O /opt/vcpkg/downloads/libaio-0.3.113.tar.gz
+wget 'https://codeberg.org/jmoyer/libaio/releases/download/libaio-0.3.113/libaio-0.3.113.tar.gz' -O /opt/vcpkg/downloads/libaio-0.3.113.tar.gz
 
 if [ "$target" = demo ]; then
     "$VCPKG_ROOT/vcpkg" install libedit readline rapidjson --triplet x64-linux --clean-after-build
