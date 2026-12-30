@@ -16,16 +16,21 @@ apt-get install -y --no-install-recommends \
     libncurses-dev libnuma-dev libpam0g-dev libreadline-dev libssl-dev \
     libsystemd-dev libtirpc-dev libtool libtool-bin libudev-dev m4 mold \
     ninja-build patch perl pkg-config python3 python3-pip rsync \
-    tar tcl texinfo tree unzip wget xz-utils zip zlib1g-dev zstd
+    tar tcl texinfo tree unzip wget xz-utils zip zlib1g-dev zstd groff-base
 
 # https://github.com/indiff/gcc-build/releases/download/gcc-17.0.0-202612280904/gcc-ubuntu-x86-20261228_082332.tar.xz
-mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
-ln -s /usr/bin/gcc-15 /opt/gcc-indiff/bin/gcc
-ln -s /usr/bin/g++-15 /opt/gcc-indiff/bin/g++
-ln -s /usr/bin/mold /opt/gcc-indiff/bin/mold
-ln -s /usr/bin/mold /opt/gcc-indiff/bin/ld.mold
-ln -s /usr/bin/mold /opt/mold/bin/mold
-cp -aL /usr/lib/x86_64-linux-gnu/libstdc++.so.6* /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /opt/gcc-indiff/lib64/
+
+
+curl -sLo /opt/gcc-ubuntu-x86-20261229_090345.tar.xz https://github.com/indiff/gcc-build/releases/download/gcc-17.0.0-202612290938/gcc-ubuntu-x86-20261229_090345.tar.xz
+tar -xvf /opt/gcc-ubuntu-x86-20261229_090345.tar.xz -C /opt
+
+# mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
+# ln -s /usr/bin/gcc-15 /opt/gcc-indiff/bin/gcc
+# ln -s /usr/bin/g++-15 /opt/gcc-indiff/bin/g++
+# ln -s /usr/bin/mold /opt/gcc-indiff/bin/mold
+# ln -s /usr/bin/mold /opt/gcc-indiff/bin/ld.mold
+# ln -s /usr/bin/mold /opt/mold/bin/mold
+# cp -aL /usr/lib/x86_64-linux-gnu/libstdc++.so.6* /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /opt/gcc-indiff/lib64/
 export PATH="/opt/gcc-indiff/bin:$PATH"
 export CC=/opt/gcc-indiff/bin/gcc CXX=/opt/gcc-indiff/bin/g++
 export LD_LIBRARY_PATH=/opt/gcc-indiff/lib64
