@@ -139,7 +139,7 @@ jobs:
       - name: Generate Docker cache key
         id: cachekey
         run: |
-          if [ "${{ inputs.build_os || 'centos7' }}" = ubuntu ]; then
+          if [ "${{ inputs.build_os || 'ubuntu' }}" = ubuntu ]; then
             CACHE_KEY=$(cat images/mysql-ubuntu-build/Dockerfile images/mysql-ubuntu-build/ubuntu.sh | sha256sum | cut -d' ' -f1)
           else
             setup=centos7.sh
