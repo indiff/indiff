@@ -337,7 +337,8 @@ if [ "${BUILD_OS:-centos7}" = centos7 ]; then
     source /opt/rh/devtoolset-10/enable
 fi
 sed -i 's/RelWithDebInfo/Release/g' build.sh
-sh -x -v build.sh -t release -d "$ALISQL_INSTALL_PREFIX" -s "indiff"
+# sh -x -v build.sh -t release -d "$ALISQL_INSTALL_PREFIX" -s "indiff"
+bash build.sh -t release -d /opt/alisql -s indiff
 make install
 
 # ============================================================================

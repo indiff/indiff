@@ -24,6 +24,30 @@ on:
         type: boolean
         default: false
         required: false
+      build_alisql:
+        description: 'Build alisql'
+        type: boolean
+        default: true
+      build_fbmysql:
+        description: 'Build fbmysql'
+        type: boolean
+        default: true
+      build_mariadb:
+        description: 'Build mariadb'
+        type: boolean
+        default: true
+      build_maxscale:
+        description: 'Build maxscale'
+        type: boolean
+        default: true
+      build_mysql:
+        description: 'Build mysql'
+        type: boolean
+        default: true
+      build_percona:
+        description: 'Build percona'
+        type: boolean
+        default: true
       mysql_build_branch:
         description: 'Build mysql Branch'
         type: choice
@@ -96,14 +120,51 @@ env:
   PERCONA_BRANCH: "${{ github.event.inputs.percona_build_branch }}"
   PERCONA_INSTALL_PREFIX: "/opt/percona80"
 jobs:
+  select_targets:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.select.outputs.targets }}
+      has_targets: ${{ steps.select.outputs.has_targets }}
+    steps:
+      - name: Select build targets
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DEMO_BUILD: ${{ github.event.inputs.demo_build_flag }}
+          BUILD_MYSQL: ${{ github.event.inputs.build_mysql }}
+          BUILD_FBMYSQL: ${{ github.event.inputs.build_fbmysql }}
+          BUILD_PERCONA: ${{ github.event.inputs.build_percona }}
+          BUILD_MARIADB: ${{ github.event.inputs.build_mariadb }}
+          BUILD_ALISQL: ${{ github.event.inputs.build_alisql }}
+          BUILD_MAXSCALE: ${{ github.event.inputs.build_maxscale }}
+        run: |
+          targets=()
+          if [ "$DEMO_BUILD" = true ]; then
+            targets+=(demo)
+          else
+            for target in mysql fbmysql percona mariadb alisql maxscale; do
+              variable="BUILD_${target^^}"
+              if [ "$EVENT_NAME" != workflow_dispatch ] || [ "${!variable}" = true ]; then
+                targets+=("$target")
+              fi
+            done
+          fi
+          echo "targets=$(jq -cn '$ARGS.positional' --args "${targets[@]}")" >> "$GITHUB_OUTPUT"
+          if [ "${#targets[@]}" -gt 0 ]; then
+            echo "has_targets=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_targets=false" >> "$GITHUB_OUTPUT"
+            echo "No build targets selected."
+          fi
   build_image:
     name: Build image
-    if: ${{ github.event.inputs.buildOnly != 'true' }}
+    needs: select_targets
+    if: ${{ needs.select_targets.outputs.has_targets == 'true' && github.event.inputs.buildOnly != 'true' }}
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-latest] # centos7 can not use ,ubuntu-24.04-arm
-        target: ${{ fromJSON( github.event.inputs.demo_build_flag == 'true' && '["demo"]' || '["mysql","fbmysql","percona","mariadb","alisql","maxscale"]' ) }}
+        target: ${{ fromJSON(needs.select_targets.outputs.targets) }}
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
@@ -188,12 +249,12 @@ jobs:
   build_target:
     runs-on: ubuntu-latest
     name: Build target
-    if: ${{ ( github.event.inputs.buildOnly == 'true' && !cancelled() ) || success() }}
-    needs: build_image
+    if: ${{ !cancelled() && needs.select_targets.result == 'success' && needs.select_targets.outputs.has_targets == 'true' && (github.event.inputs.buildOnly == 'true' || needs.build_image.result == 'success') }}
+    needs: [select_targets, build_image]
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON( github.event.inputs.demo_build_flag == 'true' && '["demo"]' || '["mysql","fbmysql","percona","mariadb","alisql","maxscale"]' ) }}
+        target: ${{ fromJSON(needs.select_targets.outputs.targets) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

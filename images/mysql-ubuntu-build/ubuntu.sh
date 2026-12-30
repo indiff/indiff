@@ -10,7 +10,7 @@ esac
 apt-get update
 apt-get install -y --no-install-recommends \
     autoconf autoconf-archive automake autopoint bc bison build-essential \
-    bzip2 ca-certificates curl file flex gawk gcc-15 g++-15 gettext git gperf \
+    bzip2 ca-certificates curl file flex gawk gcc-16 g++-16 gettext git gperf \
     help2man libaio-dev libcap-dev libexpat1-dev libgmp-dev libicu-dev \
     libjemalloc-dev libltdl-dev liblzma-dev libmpc-dev libmpfr-dev \
     libncurses-dev libnuma-dev libpam0g-dev libreadline-dev libssl-dev \
@@ -20,17 +20,17 @@ apt-get install -y --no-install-recommends \
 
 # https://github.com/indiff/gcc-build/releases/download/gcc-17.0.0-202612280904/gcc-ubuntu-x86-20261228_082332.tar.xz
 
+# curl -sLo /opt/gcc-ubuntu-x86-20261229_090345.tar.xz https://github.com/indiff/gcc-build/releases/download/gcc-17.0.0-202612290938/gcc-ubuntu-x86-20261229_090345.tar.xz
+# tar -xvf /opt/gcc-ubuntu-x86-20261229_090345.tar.xz -C /opt
 
-curl -sLo /opt/gcc-ubuntu-x86-20261229_090345.tar.xz https://github.com/indiff/gcc-build/releases/download/gcc-17.0.0-202612290938/gcc-ubuntu-x86-20261229_090345.tar.xz
-tar -xvf /opt/gcc-ubuntu-x86-20261229_090345.tar.xz -C /opt
+mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
+ln -s /usr/bin/gcc-16 /opt/gcc-indiff/bin/gcc
+ln -s /usr/bin/g++-16 /opt/gcc-indiff/bin/g++
+ln -s /usr/bin/mold /opt/gcc-indiff/bin/mold
+ln -s /usr/bin/mold /opt/gcc-indiff/bin/ld.mold
+ln -s /usr/bin/mold /opt/mold/bin/mold
+cp -aL /usr/lib/x86_64-linux-gnu/libstdc++.so.6* /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /opt/gcc-indiff/lib64/
 
-# mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
-# ln -s /usr/bin/gcc-15 /opt/gcc-indiff/bin/gcc
-# ln -s /usr/bin/g++-15 /opt/gcc-indiff/bin/g++
-# ln -s /usr/bin/mold /opt/gcc-indiff/bin/mold
-# ln -s /usr/bin/mold /opt/gcc-indiff/bin/ld.mold
-# ln -s /usr/bin/mold /opt/mold/bin/mold
-# cp -aL /usr/lib/x86_64-linux-gnu/libstdc++.so.6* /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /opt/gcc-indiff/lib64/
 export PATH="/opt/gcc-indiff/bin:$PATH"
 export CC=/opt/gcc-indiff/bin/gcc CXX=/opt/gcc-indiff/bin/g++
 export LD_LIBRARY_PATH=/opt/gcc-indiff/lib64
