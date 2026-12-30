@@ -14,9 +14,15 @@ apt-get install -y --no-install-recommends \
     help2man libaio-dev libcap-dev libexpat1-dev libgmp-dev libicu-dev \
     libjemalloc-dev libltdl-dev liblzma-dev libmpc-dev libmpfr-dev \
     libncurses-dev libnuma-dev libpam0g-dev libreadline-dev libssl-dev \
-    libsystemd-dev libtirpc-dev libtool libtool-bin libudev-dev m4 mold \
+    libsystemd-dev libtirpc-dev libtool libtool-bin libudev-dev m4 \
     ninja-build patch perl pkg-config python3 python3-pip rsync \
     tar tcl texinfo tree unzip wget xz-utils zip zlib1g-dev zstd groff-base
+
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+export PATH="$HOME/.cargo/bin:$PATH"
+cargo install mold
+ln -sf mold "$HOME/.cargo/bin/ld.mold"
+ln -sf mold "$HOME/.cargo/bin/ld64.mold"
 
 # https://github.com/indiff/gcc-build/releases/download/gcc-17.0.0-202612280904/gcc-ubuntu-x86-20261228_082332.tar.xz
 
@@ -26,9 +32,9 @@ apt-get install -y --no-install-recommends \
 mkdir -p /opt/gcc-indiff/{bin,include,lib,lib64} /opt/mold/bin
 ln -s /usr/bin/gcc-16 /opt/gcc-indiff/bin/gcc
 ln -s /usr/bin/g++-16 /opt/gcc-indiff/bin/g++
-ln -s /usr/bin/mold /opt/gcc-indiff/bin/mold
-ln -s /usr/bin/mold /opt/gcc-indiff/bin/ld.mold
-ln -s /usr/bin/mold /opt/mold/bin/mold
+ln -s "$HOME/.cargo/bin/mold" /opt/gcc-indiff/bin/mold
+ln -s "$HOME/.cargo/bin/ld.mold" /opt/gcc-indiff/bin/ld.mold
+ln -s "$HOME/.cargo/bin/mold" /opt/mold/bin/mold
 cp -aL /usr/lib/x86_64-linux-gnu/libstdc++.so.6* /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /opt/gcc-indiff/lib64/
 
 export PATH="/opt/gcc-indiff/bin:$PATH"
